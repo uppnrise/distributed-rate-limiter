@@ -12,18 +12,11 @@ COPY . .
 RUN chmod +x mvnw && ./mvnw package -DskipTests -B
 
 # Runtime stage
-FROM eclipse-temurin:21.0.13_9-jre-alpine-3.23 AS runtime
+FROM alpine:3.25 AS runtime
 
-# Apply Alpine security fixes, then create a locked-down high-numbered system user.
-# Require patched package versions; fail the build if repositories cannot supply them.
+# Install only the headless Java runtime and apply Alpine security updates.
 RUN apk upgrade --no-cache && \
-    apk add --no-cache \
-      'brotli-libs>=1.2.1-r0' \
-      'libexpat>=2.10.0-r0' \
-      'zlib>=1.4-r0' \
-      'musl>=1.2.5-r24' \
-      'musl-utils>=1.2.5-r24' \
-      'libpng>=1.6.59-r0' && \
+    apk add --no-cache openjdk21-jre-headless && \
     addgroup -S -g 10001 appuser && \
     adduser -S -D -H -u 10001 -G appuser appuser
 
