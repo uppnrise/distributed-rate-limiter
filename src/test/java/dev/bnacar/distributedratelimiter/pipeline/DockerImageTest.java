@@ -5,16 +5,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.wait.strategy.Wait;
-import org.testcontainers.utility.DockerImageName;
-import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.images.builder.ImageFromDockerfile;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.time.Duration;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -28,8 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class DockerImageTest {
 
     private static final String TEMURIN_21_BUILD_STAGE = "FROM eclipse-temurin:21";
-    private static final String TEMURIN_21_RUNTIME_STAGE = "FROM eclipse-temurin:21.0.13_9-jre-alpine-3.23";
-    private static final String PINNED_RUNTIME_IMAGE = "eclipse-temurin:21.0.13_9-jre-alpine-3.23";
+    private static final String RUNTIME_STAGE = "FROM alpine:3.25 AS runtime";
 
     @Test
     @DisplayName("Dockerfile should contain multi-stage build")
@@ -41,9 +37,8 @@ class DockerImageTest {
         assertTrue(dockerfileContent.contains(TEMURIN_21_BUILD_STAGE)
                         && dockerfileContent.contains(" AS build"),
             "Dockerfile should use multi-stage build with Java 21");
-        assertTrue(dockerfileContent.contains(TEMURIN_21_RUNTIME_STAGE)
-                        && dockerfileContent.contains(" AS runtime"),
-            "Dockerfile should have runtime stage with JRE");
+        assertTrue(dockerfileContent.indexOf(RUNTIME_STAGE) > dockerfileContent.indexOf(" AS build"),
+            "Alpine runtime should follow the build stage");
     }
 
     @Test
@@ -54,8 +49,8 @@ class DockerImageTest {
         
         assertTrue(dockerfileContent.contains("USER appuser"), 
             "Dockerfile should run as non-root user");
-        assertTrue(dockerfileContent.contains("jre-alpine-3.23"),
-            "Dockerfile should use the security-hardened Alpine runtime image");
+        assertTrue(dockerfileContent.contains("apk add --no-cache openjdk21-jre-headless"),
+            "Runtime should install headless OpenJDK 21");
         assertTrue(dockerfileContent.contains("apk upgrade --no-cache"),
             "Dockerfile should install all available Alpine security upgrades");
         assertFalse(dockerfileContent.contains("apt-get"),
@@ -84,22 +79,22 @@ class DockerImageTest {
     }
 
     @Test
-    @DisplayName("Application should start in Docker container")
-    void testApplicationStartup() {
-        // Use a pre-built image or build one for testing
-        // This is a placeholder test - in real CI, we'd test the actual built image
-        
-        String imageName = PINNED_RUNTIME_IMAGE;
-        
-        try (GenericContainer<?> container = new GenericContainer<>(DockerImageName.parse(imageName))
-                .withCommand("java", "-version")
-                .waitingFor(Wait.forLogMessage(".*OpenJDK.*", 1)
-                        .withStartupTimeout(Duration.ofSeconds(30)))) {
-            
+    @DisplayName("Runtime stage should provide Java 21")
+    void testRuntimeJavaVersion() throws Exception {
+        // Maven runs tests before packaging, so build only the layers before the JAR copy.
+        String dockerfile = Files.readString(Paths.get("Dockerfile"));
+        int start = dockerfile.indexOf(RUNTIME_STAGE);
+        int end = dockerfile.indexOf("COPY --from=build", start);
+        assertTrue(start >= 0 && end > start, "Runtime stage must precede the JAR copy");
+        ImageFromDockerfile runtime = new ImageFromDockerfile()
+                .withFileFromString("Dockerfile", dockerfile.substring(start, end));
+
+        try (GenericContainer<?> container = new GenericContainer<>(runtime)
+                .withCommand("sleep", "60")) {
             container.start();
-            // Wait for the command to complete and check logs
-            assertTrue(container.getLogs().contains("OpenJDK"), 
-                "Container should run Java successfully");
+            var result = container.execInContainer("java", "-version");
+            assertEquals(0, result.getExitCode(), result.getStderr());
+            assertTrue(result.getStderr().contains("openjdk version \"21."), result.getStderr());
         }
     }
 
