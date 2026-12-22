@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.7] - 2026-12-22
+
+### Security
+- Update Spring Boot, Springdoc, Jackson, Tomcat and Netty to patched versions.
+- Enforce patched BusyBox packages in the Alpine runtime and update dashboard dependencies.
+- Authenticated Snyk Maven and container scans report zero vulnerabilities.
+
 ## [1.4.6] - 2026-11-08
 
 ### Security

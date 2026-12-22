@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# Distributed Rate Limiter v1.4.4 Release Script
+# Distributed Rate Limiter v1.4.7 Release Script
 # This script builds production-ready artifacts for deployment
 
 set -e
 
-echo "🚀 Building Distributed Rate Limiter v1.4.4 Release"
+echo "🚀 Building Distributed Rate Limiter v1.4.7 Release"
 echo "=================================================="
 
 # Colors for output
@@ -16,7 +16,7 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 # Configuration
-VERSION="1.4.4"
+VERSION="1.4.7"
 PROJECT_NAME="distributed-rate-limiter"
 DOCKER_REGISTRY="ghcr.io/uppnrise"
 
@@ -139,7 +139,7 @@ cat > ${RELEASE_DIR}/run-jar.sh << 'EOF'
 # Start the rate limiter JAR file
 # Make sure Redis is running on localhost:6379
 
-echo "🚀 Starting Distributed Rate Limiter v1.4.4"
+echo "🚀 Starting Distributed Rate Limiter v1.4.7"
 echo "============================================="
 
 # Check if Redis is running
@@ -151,14 +151,14 @@ if ! nc -z localhost 6379 2>/dev/null; then
 fi
 
 # Start the application
-java -jar distributed-rate-limiter-1.4.4.jar
+java -jar distributed-rate-limiter-1.4.7.jar
 EOF
 
 cat > ${RELEASE_DIR}/run-docker.sh << 'EOF'
 #!/bin/bash
 # Start the rate limiter using Docker Compose
 
-echo "🚀 Starting Distributed Rate Limiter v1.4.4 with Docker"
+echo "🚀 Starting Distributed Rate Limiter v1.4.7 with Docker"
 echo "======================================================="
 
 # Start services
@@ -182,7 +182,7 @@ chmod +x ${RELEASE_DIR}/run-docker.sh
 
 # Create deployment instructions
 cat > ${RELEASE_DIR}/DEPLOYMENT.md << 'EOF'
-# Distributed Rate Limiter v1.4.4 - Deployment Guide
+# Distributed Rate Limiter v1.4.7 - Deployment Guide
 
 ## Quick Start Options
 
@@ -198,7 +198,7 @@ cat > ${RELEASE_DIR}/DEPLOYMENT.md << 'EOF'
 
 **Custom configuration:**
 ```bash
-java -jar distributed-rate-limiter-1.4.4.jar \
+java -jar distributed-rate-limiter-1.4.7.jar \
   --spring.data.redis.host=your-redis-host \
   --spring.data.redis.port=6379 \
   --server.port=8080
@@ -254,28 +254,7 @@ Configure via REST API or application properties. See CONFIGURATION.md for detai
 EOF
 
 # Create release summary
-cat > ${RELEASE_DIR}/RELEASE_NOTES.md << 'EOF'
-# Distributed Rate Limiter v1.4.4 Release Notes
-
-Release date: 2026-09-25
-
-## Summary
-
-`v1.4.4` is a patch release focused on resolving Snyk-reported security findings (CSRF, insecure cookies, and stale Jackson CVEs) and hardening IP allow/deny-list matching against IPv6 loopback/mapped-address bypasses. No breaking API or configuration changes.
-
-## Highlights
-
-- Resolved CSRF and insecure-cookie Snyk findings by adding explicit CSRF/cookie security configuration (`ApiSecurityConfig`) and hardening a frontend cookie usage in the web dashboard sidebar component.
-- Bumped Jackson to patched versions (2.22.3 / 3.2.3) to resolve known CVEs pulled in via the Spring Boot 4.1.1 BOM.
-- Fixed IP allow/deny-list checks (`IpSecurityService`) to correctly normalize IPv6 loopback and IPv4-mapped address forms, preventing equivalent-but-differently-formatted addresses from bypassing whitelist/blacklist rules.
-- Replaced the `InetAddress`-based IP canonicalizer with a pure, dependency-free string/int-based implementation, removing an unreachable checked-exception code path and achieving 100% line and branch test coverage on the security-critical normalization logic.
-- Fixed a documentation bug where the Swagger/OpenAPI page hardcoded a stale API version instead of reading it from the build.
-
-## Upgrade Notes
-
-- Update pinned application version references from `v1.4.3` to `v1.4.4`.
-- Regenerate release artifacts so helper scripts and checksums match the patch release.
-EOF
+cp "RELEASE_NOTES_v${VERSION}.md" "${RELEASE_DIR}/RELEASE_NOTES.md"
 
 echo -e "${GREEN}✅ Release package created: ${RELEASE_DIR}/${NC}"
 
