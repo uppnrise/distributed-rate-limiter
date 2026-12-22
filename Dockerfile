@@ -16,7 +16,8 @@ FROM alpine:3.25 AS runtime
 
 # Install only the headless Java runtime and apply Alpine security updates.
 RUN apk upgrade --no-cache && \
-    apk add --no-cache openjdk21-jre-headless && \
+    apk add --no-cache openjdk21-jre-headless \
+        'busybox>=1.38.0-r13' 'busybox-binsh>=1.38.0-r13' 'ssl_client>=1.38.0-r13' && \
     addgroup -S -g 10001 appuser && \
     adduser -S -D -H -u 10001 -G appuser appuser
 

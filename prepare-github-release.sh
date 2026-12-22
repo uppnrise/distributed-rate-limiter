@@ -6,7 +6,7 @@
 set -e
 
 # Configuration
-VERSION="1.4.3"
+VERSION="1.4.7"
 RELEASE_DIR="release-artifacts"
 PROJECT_NAME="distributed-rate-limiter"
 
@@ -50,7 +50,7 @@ echo -e "${BLUE}📋 Creating quick start script...${NC}"
 cat > quick-start.sh << 'EOF'
 #!/bin/bash
 
-# Distributed Rate Limiter v1.4.3 Quick Start
+# Distributed Rate Limiter v1.4.7 Quick Start
 # This script helps you start the rate limiter quickly
 
 set -e
@@ -62,7 +62,7 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m'
 
-echo -e "${BLUE}🚀 Distributed Rate Limiter v1.4.3 Quick Start${NC}"
+echo -e "${BLUE}🚀 Distributed Rate Limiter v1.4.7 Quick Start${NC}"
 echo "=============================================="
 echo ""
 
@@ -106,7 +106,7 @@ echo "⏹️  Press Ctrl+C to stop"
 echo ""
 
 # Start the application
-java -jar distributed-rate-limiter-1.4.3.jar
+java -jar distributed-rate-limiter-1.4.7.jar
 EOF
 
 chmod +x quick-start.sh
@@ -115,11 +115,11 @@ chmod +x quick-start.sh
 cat > docker-quick-start.sh << 'EOF'
 #!/bin/bash
 
-# Distributed Rate Limiter v1.4.3 Docker Quick Start
+# Distributed Rate Limiter v1.4.7 Docker Quick Start
 
 set -e
 
-echo "🐳 Distributed Rate Limiter v1.4.3 - Docker Quick Start"
+echo "🐳 Distributed Rate Limiter v1.4.7 - Docker Quick Start"
 echo "======================================================"
 
 # Check if Docker is available
@@ -156,7 +156,7 @@ services:
       retries: 3
 
   rate-limiter:
-    image: ghcr.io/uppnrise/distributed-rate-limiter:1.4.3
+    image: ghcr.io/uppnrise/distributed-rate-limiter:1.4.7
     container_name: rate-limiter-app
     ports:
       - "8080:8080"
@@ -196,7 +196,7 @@ chmod +x docker-quick-start.sh
 
 # Create installation guide
 cat > INSTALLATION.md << 'EOF'
-# Installation Guide - Distributed Rate Limiter v1.4.3
+# Installation Guide - Distributed Rate Limiter v1.4.7
 
 ## Quick Installation Options
 
@@ -209,7 +209,7 @@ cat > INSTALLATION.md << 'EOF'
 **Steps:**
 1. Download the JAR file from GitHub Releases
 2. Ensure Redis is running: `docker run -d -p 6379:6379 redis:8-alpine`
-3. Run: `java -jar distributed-rate-limiter-1.4.3.jar`
+3. Run: `java -jar distributed-rate-limiter-1.4.7.jar`
 4. Test: `curl http://localhost:8080/actuator/health`
 
 **Quick Start Script:**
@@ -225,7 +225,7 @@ chmod +x quick-start.sh
 
 **Steps:**
 1. Run the Docker quick start script: `./docker-quick-start.sh`
-2. Or manually: `docker run -p 8080:8080 ghcr.io/uppnrise/distributed-rate-limiter:1.4.3`
+2. Or manually: `docker run -p 8080:8080 ghcr.io/uppnrise/distributed-rate-limiter:1.4.7`
 
 ### Option 3: Build from Source
 
@@ -239,7 +239,7 @@ chmod +x quick-start.sh
 git clone https://github.com/uppnrise/distributed-rate-limiter.git
 cd distributed-rate-limiter
 ./mvnw clean install
-java -jar target/distributed-rate-limiter-1.4.3.jar
+java -jar target/distributed-rate-limiter-1.4.7.jar
 ```
 
 ## Configuration
@@ -248,7 +248,7 @@ java -jar target/distributed-rate-limiter-1.4.3.jar
 The application uses sensible defaults but can be customized:
 
 ```bash
-java -jar distributed-rate-limiter-1.4.3.jar \
+java -jar distributed-rate-limiter-1.4.7.jar \
   --spring.data.redis.host=your-redis-host \
   --spring.data.redis.port=6379 \
   --server.port=8080
@@ -259,7 +259,7 @@ java -jar distributed-rate-limiter-1.4.3.jar \
 export SPRING_DATA_REDIS_HOST=your-redis-host
 export SPRING_DATA_REDIS_PORT=6379
 export SERVER_PORT=8080
-java -jar distributed-rate-limiter-1.4.3.jar
+java -jar distributed-rate-limiter-1.4.7.jar
 ```
 
 ### Configuration File
@@ -314,7 +314,7 @@ java -version
 **Issue**: Port 8080 already in use
 **Solution**: Use a different port
 ```bash
-java -jar distributed-rate-limiter-1.4.3.jar --server.port=8081
+java -jar distributed-rate-limiter-1.4.7.jar --server.port=8081
 ```
 
 ### Getting Help
@@ -328,92 +328,7 @@ EOF
 cd ..
 
 # Create release notes
-cat > ${RELEASE_DIR}/RELEASE_NOTES.md << 'EOF'
-# Distributed Rate Limiter v1.4.3 - Release Notes
-
-Release date: 2026-09-16
-
-## Summary
-
-`v1.4.3` is a patch release focused on resolving Snyk-reported code security findings. No public API or configuration changes.
-
-## Highlights
-
-### Application security
-
-- Resolved a Regular Expression Injection / ReDoS finding (CWE-400) in `ScheduleManagerService`, `ConfigurationResolver`, and `GeographicRateLimitConfig`. All three compiled user-controlled wildcard patterns into a regex and matched with `String.matches()`, which is vulnerable to catastrophic backtracking on crafted `*`-heavy patterns. Replaced with a new `dev.bnacar.distributedratelimiter.util.WildcardPatternMatcher` that implements a linear-time, backtracking-free glob algorithm plus a defensive max input length guard.
-- Resolved a CRLF/HTTP header injection finding (CWE-113) in `CorrelationIdFilter`. Incoming `X-Correlation-ID`/`X-Trace-ID` request header values were reflected directly into response headers and MDC. They are now validated against a safe identifier charset (`[a-zA-Z0-9-]{1,128}`) before being reflected; anything else, including CR/LF, is discarded and replaced with a generated UUID.
-
-### Testing
-
-- Added `WildcardPatternMatcherTest`: matching parity with the old regex behavior, literal handling of regex metacharacters, null/length guards, and timing assertions proving no catastrophic backtracking on adversarial patterns.
-- Added `CorrelationIdFilterTest` cases for CRLF injection attempts, disallowed characters, oversized input, and valid IDs passing through unchanged.
-
-### Documentation refresh
-
-- Updates release examples and artifact references to `v1.4.3`.
-
-### Deployment Options
-- **JAR File**: Self-contained Spring Boot application (42MB)
-- **Docker Image**: Container-ready with optimized layers
-- **Docker Compose**: Complete stack with Redis
-- **Kubernetes**: Production-ready manifests
-
-### Documentation & Examples
-- **Complete API Reference** - OpenAPI/Swagger documentation
-- **Integration Examples** - Java, Python, Node.js, Go clients
-- **Deployment Guides** - Docker, Kubernetes, traditional deployment
-- **Configuration Guide** - Detailed configuration options
-
-## Download & Installation
-
-### JAR File (Recommended)
-```bash
-# Download and run
-wget https://github.com/uppnrise/distributed-rate-limiter/releases/download/v1.4.3/distributed-rate-limiter-1.4.3.jar
-java -jar distributed-rate-limiter-1.4.3.jar
-```
-
-### Docker
-```bash
-docker run -p 8080:8080 ghcr.io/uppnrise/distributed-rate-limiter:1.4.3
-```
-
-### Quick Start Scripts
-- `quick-start.sh` - JAR quick start with dependency checks
-- `docker-quick-start.sh` - Docker Compose setup
-- `INSTALLATION.md` - Complete installation guide
-
-## Requirements
-- **Java 21+** (OpenJDK or Oracle JDK)
-- **Redis server** (local or remote)
-- **2GB RAM minimum** for production usage
-
-## File Checksums
-- **SHA256**: See `distributed-rate-limiter-1.4.3.jar.sha256`
-- **MD5**: See `distributed-rate-limiter-1.4.3.jar.md5`
-
-## Breaking Changes
-None. This release is intended as a drop-in upgrade from `v1.4.2`.
-
-## Upgrade Notes
-- Update pinned application version references from `v1.4.2` to `v1.4.3`.
-- No configuration or API changes are required.
-
-## Known Issues
-Load-test artifacts still do not include backend latency measurements, so helper dashboards and reports continue to mark those metrics as unavailable.
-
-## What's Next (post v1.4.3)
-- Continue routine dependency and security maintenance.
-- Add backend latency measurements to benchmark responses.
-- Keep backend hardening work moving in small releases.
-
-## Support
-- 📖 **Documentation**: Complete guides included
-- 🐛 **Issues**: GitHub Issues for bug reports
-- 💡 **Feature Requests**: GitHub Discussions
-- 🤝 **Contributing**: See CONTRIBUTING.md in repository
-EOF
+cp "RELEASE_NOTES_v${VERSION}.md" "${RELEASE_DIR}/RELEASE_NOTES.md"
 
 # Summary
 echo ""
