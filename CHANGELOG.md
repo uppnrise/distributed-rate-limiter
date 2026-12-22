@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 - Update Spring Boot, Springdoc, Jackson, Tomcat and Netty to patched versions.
-- Enforce patched BusyBox packages in the Alpine runtime and update dashboard dependencies.
+- Enforce patched BusyBox packages in the Alpine runtime and update dashboard dependencies, including Vite 6.4.6 and semver 6.3.2/7.8.6.
 - Authenticated Snyk Maven and container scans report zero vulnerabilities.
 
 ## [1.4.6] - 2026-11-08
