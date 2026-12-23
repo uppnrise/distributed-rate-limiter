@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# Distributed Rate Limiter v1.4.7 Release Script
+# Distributed Rate Limiter v1.4.8 Release Script
 # This script builds production-ready artifacts for deployment
 
 set -e
 
-echo "🚀 Building Distributed Rate Limiter v1.4.7 Release"
+echo "🚀 Building Distributed Rate Limiter v1.4.8 Release"
 echo "=================================================="
 
 # Colors for output
@@ -16,7 +16,7 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 # Configuration
-VERSION="1.4.7"
+VERSION="1.4.8"
 PROJECT_NAME="distributed-rate-limiter"
 DOCKER_REGISTRY="ghcr.io/uppnrise"
 
@@ -139,7 +139,7 @@ cat > ${RELEASE_DIR}/run-jar.sh << 'EOF'
 # Start the rate limiter JAR file
 # Make sure Redis is running on localhost:6379
 
-echo "🚀 Starting Distributed Rate Limiter v1.4.7"
+echo "🚀 Starting Distributed Rate Limiter v1.4.8"
 echo "============================================="
 
 # Check if Redis is running
@@ -151,14 +151,14 @@ if ! nc -z localhost 6379 2>/dev/null; then
 fi
 
 # Start the application
-java -jar distributed-rate-limiter-1.4.7.jar
+java -jar distributed-rate-limiter-1.4.8.jar
 EOF
 
 cat > ${RELEASE_DIR}/run-docker.sh << 'EOF'
 #!/bin/bash
 # Start the rate limiter using Docker Compose
 
-echo "🚀 Starting Distributed Rate Limiter v1.4.7 with Docker"
+echo "🚀 Starting Distributed Rate Limiter v1.4.8 with Docker"
 echo "======================================================="
 
 # Start services
@@ -182,7 +182,7 @@ chmod +x ${RELEASE_DIR}/run-docker.sh
 
 # Create deployment instructions
 cat > ${RELEASE_DIR}/DEPLOYMENT.md << 'EOF'
-# Distributed Rate Limiter v1.4.7 - Deployment Guide
+# Distributed Rate Limiter v1.4.8 - Deployment Guide
 
 ## Quick Start Options
 
@@ -198,7 +198,7 @@ cat > ${RELEASE_DIR}/DEPLOYMENT.md << 'EOF'
 
 **Custom configuration:**
 ```bash
-java -jar distributed-rate-limiter-1.4.7.jar \
+java -jar distributed-rate-limiter-1.4.8.jar \
   --spring.data.redis.host=your-redis-host \
   --spring.data.redis.port=6379 \
   --server.port=8080
