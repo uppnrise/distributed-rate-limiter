@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class DockerImageTest {
 
     private static final String TEMURIN_21_BUILD_STAGE = "FROM eclipse-temurin:21";
-    private static final String RUNTIME_STAGE = "FROM alpine:3.25 AS runtime";
+    private static final String RUNTIME_STAGE = "FROM ghcr.io/uppnrise/distributed-rate-limiter:runtime-";
 
     @Test
     @DisplayName("Dockerfile should contain multi-stage build")
@@ -38,7 +38,7 @@ class DockerImageTest {
                         && dockerfileContent.contains(" AS build"),
             "Dockerfile should use multi-stage build with Java 21");
         assertTrue(dockerfileContent.indexOf(RUNTIME_STAGE) > dockerfileContent.indexOf(" AS build"),
-            "Alpine runtime should follow the build stage");
+            "Published runtime should follow the build stage");
     }
 
     @Test
@@ -49,11 +49,15 @@ class DockerImageTest {
         
         assertTrue(dockerfileContent.contains("USER appuser"), 
             "Dockerfile should run as non-root user");
-        assertTrue(dockerfileContent.contains("apk add --no-cache openjdk21-jre-headless"),
+        String runtimeDockerfile = Files.readString(Paths.get("Dockerfile.runtime"));
+        assertTrue(dockerfileContent.lines().anyMatch(line ->
+                        line.startsWith(RUNTIME_STAGE) && line.matches(".*@sha256:[a-f0-9]{64} AS runtime")),
+            "Application runtime should be pinned to an immutable digest");
+        assertTrue(runtimeDockerfile.contains("apk add --no-cache openjdk21-jre-headless"),
             "Runtime should install headless OpenJDK 21");
-        assertTrue(dockerfileContent.contains("apk upgrade --no-cache"),
-            "Dockerfile should install all available Alpine security upgrades");
-        assertFalse(dockerfileContent.contains("apt-get"),
+        assertTrue(runtimeDockerfile.contains("apk upgrade --no-cache"),
+            "Runtime Dockerfile should install all available Alpine security upgrades");
+        assertFalse(runtimeDockerfile.contains("apt-get"),
             "Dockerfile runtime should not install Ubuntu packages");
         assertTrue(dockerfileContent.contains("HEALTHCHECK"), 
             "Dockerfile should include health check");
@@ -95,6 +99,9 @@ class DockerImageTest {
             var result = container.execInContainer("java", "-version");
             assertEquals(0, result.getExitCode(), result.getStderr());
             assertTrue(result.getStderr().contains("openjdk version \"21."), result.getStderr());
+            var packages = container.execInContainer("apk", "info", "-e",
+                    "busybox>=1.38.0-r13", "busybox-binsh>=1.38.0-r13", "ssl_client>=1.38.0-r13");
+            assertEquals(0, packages.getExitCode(), packages.getStderr());
         }
     }
 

@@ -11,15 +11,8 @@ COPY . .
 # Make mvnw executable and build the application
 RUN chmod +x mvnw && ./mvnw package -DskipTests -B
 
-# Runtime stage
-FROM alpine:3.25 AS runtime
-
-# Install only the headless Java runtime and apply Alpine security updates.
-RUN apk upgrade --no-cache && \
-    apk add --no-cache openjdk21-jre-headless \
-        'busybox>=1.38.0-r13' 'busybox-binsh>=1.38.0-r13' 'ssl_client>=1.38.0-r13' && \
-    addgroup -S -g 10001 appuser && \
-    adduser -S -D -H -u 10001 -G appuser appuser
+# Runtime stage: prebuilt patched Java 21 base, published by runtime-image.yml.
+FROM ghcr.io/uppnrise/distributed-rate-limiter:runtime-c43ac37e3a2b255141912ac29cde40f0b2002b0b@sha256:83ca64477246b6c1cd804a5c39a6cc06643b82a36be38b1f40d9c5e4414f83fe AS runtime
 
 # Set working directory
 WORKDIR /app
